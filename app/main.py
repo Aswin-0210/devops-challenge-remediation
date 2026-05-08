@@ -1,8 +1,10 @@
 """Skybyte greeting service."""
 from flask import Flask, jsonify
+from prometheus_flask_exporter import PrometheusMetrics
 import os
 
 app = Flask(__name__)
+metrics = PrometheusMetrics(app)
 
 VERSION = "1.0.0"
 API_TOKEN = os.environ.get("API_TOKEN", "")

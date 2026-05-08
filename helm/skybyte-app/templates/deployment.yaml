@@ -17,8 +17,18 @@ spec:
         app.kubernetes.io/name: {{ include "skybyte-app.name" . }}
         app.kubernetes.io/instance: {{ .Release.Name }}
     spec:
-      containers:
+     securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+     containers:
         - name: app
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
@@ -27,12 +37,23 @@ spec:
               protocol: TCP
           env:
             - name: API_TOKEN
-              value: {{ .Values.apiToken | quote }}
+              valueFrom:
+               secretKeyRef:
+                name: api-token
+                key: token
           livenessProbe:
             httpGet:
-              path: /
-              port: http
+             path: /healthz
+             port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
           readinessProbe:
             httpGet:
-              path: /
-              port: http
+             path: /healthz
+             port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}

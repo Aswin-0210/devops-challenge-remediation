@@ -28,6 +28,40 @@ kubectl -n devops-challenge port-forward svc/skybyte-app 8080:80
 curl http://localhost:8080/
 # expected: {"message": "Hello, Candidate", "version": "1.0.0"}
 ```
+---
+
+# Remediation Summary
+
+The original project intentionally contained multiple operational and security issues across Kubernetes deployment, runtime security, observability, and secret handling.
+
+The following fixes and improvements were implemented during remediation.
+
+## Issues Fixed
+
+- Added Kubernetes resource requests and limits
+- Replaced hardcoded API token with Kubernetes Secret integration
+- Fixed readiness and liveness probe configuration
+- Added runtime security hardening
+- Enforced non-root container execution
+- Added seccomp runtime profile
+- Disabled privilege escalation
+- Dropped Linux capabilities
+- Enabled read-only root filesystem
+- Replaced mutable `latest` image tag with a fixed version tag
+- Added Prometheus-compatible metrics endpoint
+- Added automated deployment validation script (`system-checks.sh`)
+
+## Validation Performed
+
+The deployment was validated using:
+
+```bash
+kubectl get pods -n devops-challenge
+kubectl describe pod -n devops-challenge
+curl http://localhost:9090/
+curl http://localhost:9090/healthz
+curl http://localhost:9090/metrics
+./system-checks.sh
 
 ## Architecture
 
